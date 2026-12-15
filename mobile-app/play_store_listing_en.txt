@@ -1,0 +1,23 @@
+Language: English (en-IN / en-US)
+
+App name:
+EzzyGo - Event Services & Quotes
+
+Short description:
+Post your event budget and get 15%+ lower quotes from verified local vendors.
+
+Full description:
+EzzyGo is an event services marketplace with competitive vendor quotes and escrow protection. Whether you are planning a wedding, sangeet, haldi, birthday party, corporate event, or festival, EzzyGo helps you hire verified local vendors at guaranteed savings.
+
+How EzzyGo Works:
+1. Post Your Requirement: Choose your event service (Decoration, Photography, DJ & Sound, Catering, Lighting, and more), select your city, date, guest count, and set your maximum target budget.
+2. Receive Competitive Quotes: Verified local service providers send you custom proposals at least 15% below your target budget.
+3. Compare & Accept: Review vendor profiles, ratings, proposal notes, and transparent price breakdowns, then choose the best offer.
+4. Escrow Protection: Your payment is held safely in EzzyGo Escrow and released only after your event is completed.
+
+Key Features:
+- Guaranteed 15%+ savings below your target budget
+- Verified local vendors for Decoration, Photography, DJ/Sound, Catering, and Lighting
+- Real-time quote updates and transparent price breakdowns
+- Protected contact details until you confirm a booking
+- Dedicated Vendor mode for event professionals to browse live requests and send proposals
