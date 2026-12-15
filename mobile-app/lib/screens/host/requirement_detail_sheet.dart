@@ -347,6 +347,24 @@ class RequirementDetailSheet extends StatelessWidget {
                   ] else ...[
                     ...req.bids.map((bid) => _buildBidCard(context, req, bid, booking)),
                   ],
+
+                  if (['OPEN', 'DRAFT', 'EXPIRED', 'CANCELLED'].contains(req.status.toUpperCase())) ...[
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: () => _confirmDeleteRequirement(context, req),
+                      icon: const Icon(LucideIcons.trash2, size: 16, color: Color(0xFFE11D48)),
+                      label: const Text(
+                        'Remove Event Request',
+                        style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFE11D48)),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFFECDD3)),
+                        backgroundColor: const Color(0xFFFFF1F2),
+                        minimumSize: const Size.fromHeight(44),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -354,6 +372,53 @@ class RequirementDetailSheet extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmDeleteRequirement(BuildContext context, RequirementModel req) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Remove Event Request?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        content: Text(
+          'Are you sure you want to remove "${req.title}"? Any vendor bids on this request will also be deleted.',
+          style: const TextStyle(fontSize: 13, color: AppTheme.slate600, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.slate600)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE11D48),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text('Yes, Remove', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await context.read<RequirementsProvider>().deleteRequirement(req.id);
+      if (context.mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Event request removed.')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to remove event: $e')),
+        );
+      }
+    }
   }
 
   Widget _buildBidCard(BuildContext context, RequirementModel req, BidModel bid, BookingModel? booking) {

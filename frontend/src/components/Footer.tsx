@@ -18,9 +18,10 @@ import { EzzyGoLogo } from './EzzyGoLogo';
 interface FooterProps {
   onOpenExplainer?: () => void;
   onOpenPostModal?: () => void;
+  onOpenPrivacyPolicy?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenExplainer, onOpenPostModal }) => {
+export const Footer: React.FC<FooterProps> = ({ onOpenExplainer, onOpenPostModal, onOpenPrivacyPolicy }) => {
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
 
@@ -265,10 +266,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenExplainer, onOpenPostModal
                 </a>
               </li>
               <li>
-                <a href="#" className="flex items-center gap-1.5 hover:text-[#17233d] transition-colors">
+                <button
+                  type="button"
+                  onClick={onOpenPrivacyPolicy}
+                  className="flex items-center gap-1.5 hover:text-[#17233d] transition-colors cursor-pointer"
+                >
                   <Lock className="w-3.5 h-3.5 text-[#17233d]" />
                   <span>Privacy Policy</span>
-                </a>
+                </button>
               </li>
               <li>
                 <a href="#" className="flex items-center gap-1.5 hover:text-[#17233d] transition-colors">

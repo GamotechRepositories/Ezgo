@@ -52,14 +52,17 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
     const checkGsi = () => {
       if (window.google?.accounts?.id) {
         try {
-          window.google.accounts.id.initialize({
-            client_id: clientId,
-            callback: (res) => {
-              if (res.credential) {
-                onSuccess(res.credential, false);
-              }
-            },
-          });
+          if (!(window as any).__ezgoGsiInitialized) {
+            (window as any).__ezgoGsiInitialized = true;
+            window.google.accounts.id.initialize({
+              client_id: clientId,
+              callback: (res) => {
+                if (res.credential) {
+                  onSuccess(res.credential, false);
+                }
+              },
+            });
+          }
           window.google.accounts.id.prompt();
         } catch (_) {
           // Ignore One Tap prompt suppression

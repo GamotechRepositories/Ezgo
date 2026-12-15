@@ -22,39 +22,108 @@ const maskEmail = (email = '') => {
   return `${maskedLocal}@${domain}`;
 };
 
+const env = (key) => String(process.env[key] || '').trim();
+
+const smtpConfigured = () => Boolean(env('SMTP_HOST') && env('SMTP_USER') && env('SMTP_PASS'));
+
+/**
+ * Which delivery channel is active: 'brevo' (HTTPS API), 'smtp', or 'simulated'.
+ */
+export const getMailProvider = () => {
+  if (customTransporter) return 'custom';
+  if (env('BREVO_API_KEY')) return 'brevo';
+  if (smtpConfigured()) return 'smtp';
+  return 'simulated';
+};
+
+const createSmtpTransport = (port) =>
+  nodemailer.createTransport({
+    host: env('SMTP_HOST'),
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+    auth: {
+      user: env('SMTP_USER'),
+      // Gmail app passwords are shown with spaces; hosting dashboards often keep them.
+      pass: env('SMTP_PASS').replace(/\s+/g, ''),
+    },
+  });
+
+const isConnectionError = (error) =>
+  ['ETIMEDOUT', 'ECONNECTION', 'ECONNREFUSED', 'ESOCKET', 'EHOSTUNREACH', 'ENETUNREACH'].includes(error?.code) ||
+  /timeout|ECONNREFUSED/i.test(error?.message || '');
+
+const smtpTransport = {
+  sendMail: async (options) => {
+    const configuredPort = Number(env('SMTP_PORT')) || 465;
+    if (!transporter) transporter = createSmtpTransport(configuredPort);
+    try {
+      return await transporter.sendMail(options);
+    } catch (error) {
+      // Many cloud hosts block one SMTP port; retry once on the other standard port.
+      if (!isConnectionError(error)) throw error;
+      const fallbackPort = configuredPort === 465 ? 587 : 465;
+      console.warn(`SMTP port ${configuredPort} unreachable (${error.code || error.message}); retrying on ${fallbackPort}`);
+      const fallback = createSmtpTransport(fallbackPort);
+      const info = await fallback.sendMail(options);
+      transporter = fallback;
+      return info;
+    }
+  },
+};
+
+const parseAddress = (value) => {
+  const match = String(value).match(/^\s*"?([^"<]*)"?\s*<([^>]+)>\s*$/);
+  return match ? { name: match[1].trim() || undefined, email: match[2].trim() } : { email: String(value).trim() };
+};
+
+const brevoTransport = {
+  sendMail: async ({ from, to, subject, text, html }) => {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': env('BREVO_API_KEY'),
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: parseAddress(from),
+        to: [{ email: to }],
+        subject,
+        textContent: text || undefined,
+        htmlContent: html || text,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(`Brevo API ${response.status}: ${body.message || body.code || 'request failed'}`);
+    }
+    return { messageId: body.messageId, accepted: [to], rejected: [] };
+  },
+};
+
+const simulatedTransport = {
+  sendMail: async (options) => {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Email service is not configured (set BREVO_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS).');
+    }
+    if (process.env.NODE_ENV !== 'test') {
+      console.log(`[EMAIL DISPATCH - SIMULATED] To: ${maskEmail(options.to)} | Subject: ${options.subject}`);
+    }
+    return { messageId: 'simulated-' + Date.now() };
+  },
+};
+
 const getTransporter = async () => {
   if (customTransporter) return customTransporter;
-  if (transporter) return transporter;
-
-  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-    const port = Number(process.env.SMTP_PORT) || 465;
-    const isSecure = process.env.SMTP_SECURE === 'true' || port === 465;
-
-    transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: isSecure,
-      connectionTimeout: 8000,
-      greetingTimeout: 8000,
-      socketTimeout: 10000,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-  } else {
-    // Development fallback transporter (safe console logger, does NOT expose secret payload)
-    transporter = {
-      sendMail: async (options) => {
-        if (process.env.NODE_ENV !== 'test') {
-          console.log(`[EMAIL DISPATCH - SIMULATED] To: ${maskEmail(options.to)} | Subject: ${options.subject}`);
-        }
-        return { messageId: 'simulated-' + Date.now() };
-      },
-    };
-  }
-
-  return transporter;
+  const provider = getMailProvider();
+  if (provider === 'brevo') return brevoTransport;
+  if (provider === 'smtp') return smtpTransport;
+  return simulatedTransport;
 };
 
 /**
@@ -64,9 +133,8 @@ export const sendEmail = async ({ to, subject, text, html }) => {
   if (!to) return null;
   try {
     const client = await getTransporter();
-    const fromAddress = process.env.SMTP_FROM
-      ? `"EzzyGo Admin Security" <${process.env.SMTP_FROM}>`
-      : '"EzzyGo Admin Security" <noreply@ezzygoevents.in>';
+    const fromEmail = env('SMTP_FROM') || env('SMTP_USER') || 'noreply@ezzygoevents.in';
+    const fromAddress = `"EzzyGo Admin Security" <${fromEmail}>`;
 
     const info = await client.sendMail({
       from: fromAddress,
@@ -75,6 +143,9 @@ export const sendEmail = async ({ to, subject, text, html }) => {
       text: text || '',
       html: html || text || '',
     });
+    if (info?.rejected?.length) {
+      throw new Error(`Recipient rejected: ${maskEmail(info.rejected[0])}`);
+    }
     return info;
   } catch (error) {
     // Safe error logging without exposing credentials

@@ -12,6 +12,7 @@ import { ReviewModal } from './components/ReviewModal';
 import { MyAccountModal } from './components/MyAccountModal';
 import { MyProfilePage } from './components/MyProfilePage';
 import { Footer } from './components/Footer';
+import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
 import { ToastContainer } from './components/Toast';
 import type { ToastMessage } from './components/Toast';
 import { LoginPage } from './components/LoginPage';
@@ -24,7 +25,7 @@ import { getSocket } from './services/socket';
 import { getVendorPortalUrl } from './utils/portalUrls';
 import type { User, Requirement, Booking, Category, Occasion, Banner } from './types';
 
-type Page = 'home' | 'events' | 'bookings' | 'profile' | 'occasions' | 'services' | 'detail';
+type Page = 'home' | 'events' | 'bookings' | 'profile' | 'occasions' | 'services' | 'detail' | 'privacy';
 type AppStep = 'role' | 'login' | 'location' | 'app';
 const CITY_KEY = 'eg_selected_city';
 const pageFromUrl = (): { page: Page; serviceId?: string } => {
@@ -754,6 +755,8 @@ function HostApp({
             onRefresh={refreshMine}
             onBack={() => goTo('home')}
           />
+        ) : page === 'privacy' ? (
+          <PrivacyPolicyPage onBack={() => goTo('home')} />
         ) : page === 'occasions' ? (
           <OccasionCatalogScreen
             onBack={handleCatalogBack}
@@ -956,6 +959,7 @@ function HostApp({
         <Footer
           onOpenExplainer={handleOpenExplainer}
           onOpenPostModal={handleOpenPostModal}
+          onOpenPrivacyPolicy={() => goTo('privacy')}
         />
       </div>
 

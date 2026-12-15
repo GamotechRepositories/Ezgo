@@ -240,6 +240,13 @@ class RequirementsProvider extends ChangeNotifier {
     return created;
   }
 
+  Future<void> deleteRequirement(String requirementId) async {
+    await ApiService().delete('${ApiConfig.requirements}/$requirementId');
+    _requirements.removeWhere((r) => r.id == requirementId);
+    notifyListeners();
+    CacheService().set(_cacheKey(_scopedRequesterId, false), _requirements.map((r) => r.toJson()).toList());
+  }
+
   Future<void> placeBid({
     required String requirementId,
     required int amount,

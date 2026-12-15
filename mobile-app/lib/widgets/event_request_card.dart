@@ -262,8 +262,8 @@ class EventRequestCard extends StatelessWidget {
       width: width,
       height: height,
       fit: BoxFit.cover,
-      memCacheWidth: ((width ?? 400) * 2).round().clamp(200, 800),
-      memCacheHeight: (height * 2).round().clamp(200, 800),
+      memCacheWidth: (width != null && width.isFinite) ? (width * 2).round().clamp(200, 800) : 800,
+      memCacheHeight: height.isFinite ? (height * 2).round().clamp(200, 800) : 400,
     );
   }
 
