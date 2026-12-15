@@ -30,11 +30,13 @@ type AppStep = 'role' | 'login' | 'location' | 'app';
 const CITY_KEY = 'eg_selected_city';
 const pageFromUrl = (): { page: Page; serviceId?: string } => {
   const hash = window.location.hash;
+  const path = window.location.pathname;
   if (hash === '#bookings') return { page: 'bookings' };
   if (hash === '#profile') return { page: 'profile' };
   if (hash === '#events') return { page: 'events' };
   if (hash === '#occasions') return { page: 'occasions' };
   if (hash === '#services') return { page: 'services' };
+  if (hash === '#privacy-policy' || hash === '#privacy' || path === '/privacy-policy') return { page: 'privacy' };
   if (hash.startsWith('#service/')) {
     return { page: 'detail', serviceId: decodeURIComponent(hash.slice('#service/'.length)) };
   }
@@ -616,7 +618,9 @@ function HostApp({
               ? '#occasions'
               : next === 'services'
                 ? '#services'
-                : homeUrl;
+                : next === 'privacy'
+                  ? '#privacy-policy'
+                  : homeUrl;
 
     if (next === 'home') {
       window.history.replaceState(null, '', homeUrl);
