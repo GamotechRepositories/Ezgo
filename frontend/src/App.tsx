@@ -82,6 +82,18 @@ export default function App() {
     );
   }
 
+  // Public Privacy Policy route (accessible without login for Google Play / crawlers)
+  if (pageFromUrl().page === 'privacy') {
+    return (
+      <PrivacyPolicyPage
+        onBack={() => {
+          window.history.replaceState(null, '', '/');
+          window.location.reload();
+        }}
+      />
+    );
+  }
+
   // Step 1: Role Selection
   if (step === 'role') {
     return (
