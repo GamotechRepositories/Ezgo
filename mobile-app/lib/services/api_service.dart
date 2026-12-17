@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import '../config/api_config.dart';
 
 class ApiException implements Exception {
@@ -88,7 +89,17 @@ class ApiService {
       if (_authToken != null) {
         request.headers['Authorization'] = 'Bearer $_authToken';
       }
-      request.files.add(await http.MultipartFile.fromPath('image', filePath));
+      final lower = filePath.toLowerCase();
+      final subType = lower.endsWith('.png')
+          ? 'png'
+          : lower.endsWith('.webp')
+              ? 'webp'
+              : 'jpeg';
+      request.files.add(await http.MultipartFile.fromPath(
+        'image',
+        filePath,
+        contentType: MediaType('image', subType),
+      ));
       final streamed = await request.send().timeout(_timeout);
       final response = await http.Response.fromStream(streamed);
       final decoded = _processResponse(response);

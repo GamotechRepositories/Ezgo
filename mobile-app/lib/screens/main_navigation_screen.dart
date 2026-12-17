@@ -522,6 +522,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         },
         child: Scaffold(
           extendBody: true,
+          resizeToAvoidBottomInset: false,
           backgroundColor: const Color(0xFFF4F5F7),
           body: Stack(
             children: [
@@ -600,17 +601,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   ),
                 ],
               ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _ShellNavBar(
-                  currentIndex: _currentIndex,
-                  onTap: _onTabTap,
-                  badgeIconKey: _bookingsIconKey,
-                  isVendor: !isHost,
+              if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _ShellNavBar(
+                    currentIndex: _currentIndex,
+                    onTap: _onTabTap,
+                    badgeIconKey: _bookingsIconKey,
+                    isVendor: !isHost,
+                  ),
                 ),
-              ),
             ],
           ),
         ),

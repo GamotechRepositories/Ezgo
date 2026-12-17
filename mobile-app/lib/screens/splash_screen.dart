@@ -329,7 +329,12 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
               opacity: _fadeAnimation ?? const AlwaysStoppedAnimation(1.0),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                child: Column(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Column(
                   children: [
                     const SizedBox(height: 8),
 
@@ -372,11 +377,15 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                     // Primary Coral Button "Get Started ->" with Pulse/Blink Hint Effect
                     _buildGetStartedButton(),
                     const SizedBox(height: 6),
-                  ],
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
+        ),
         ],
       ),
       ),

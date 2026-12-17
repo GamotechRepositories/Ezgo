@@ -54,7 +54,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with AutomaticKeepAlive
   }
 
   void _open(RequirementModel req) {
-    Navigator.of(context).push(
+    Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(builder: (_) => BidsComparisonScreen(requirement: req)),
     ).then((_) {
       if (mounted) _refresh();
@@ -62,7 +62,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with AutomaticKeepAlive
   }
 
   void _openPost() {
-    Navigator.of(context).push(
+    Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(builder: (_) => const PostRequirementScreen()),
     ).then((_) {
       if (mounted) _refresh();

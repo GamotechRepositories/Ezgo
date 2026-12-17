@@ -297,6 +297,7 @@ class _PostRequirementScreenState extends State<PostRequirementScreen> {
       },
       child: Scaffold(
       backgroundColor: AppTheme.background,
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: const Text('Create Your Event'),
         centerTitle: true,
@@ -314,8 +315,9 @@ class _PostRequirementScreenState extends State<PostRequirementScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            if (MediaQuery.viewInsetsOf(context).bottom == 0)
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
               color: Colors.white,
               child: Row(
                 children: List.generate(4, (i) {
@@ -666,7 +668,7 @@ class _PostRequirementScreenState extends State<PostRequirementScreen> {
 
   Widget _buildStep3Specs() {
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       children: [
         Text('Event Details', style: AppTheme.headingFont(fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 18),
@@ -806,7 +808,7 @@ class _PostRequirementScreenState extends State<PostRequirementScreen> {
     const quickAmounts = [10000, 25000, 50000, 100000, 200000];
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       children: [
         Text('What is your maximum budget?', style: AppTheme.headingFont(fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),

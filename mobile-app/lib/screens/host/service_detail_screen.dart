@@ -196,7 +196,7 @@ class ServiceDetailScreen extends StatelessWidget {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.of(context).push(
+                        Navigator.of(context, rootNavigator: true).push(
                           MaterialPageRoute(
                             builder: (_) => PostRequirementScreen(
                               initialOccasion: occasion,
